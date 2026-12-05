@@ -24,6 +24,7 @@
   .count { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
   .num { position: relative; font-family: "DSEG7", "Space Grotesk", monospace; font-weight: 400; font-size: clamp(36px, 9vw, 80px);
     line-height: 1; letter-spacing: .04em; }
+  .one { display: inline-block; margin-left: -.4em; }
   .sep { font-family: "DSEG7", "Space Grotesk", monospace; font-size: clamp(36px, 9vw, 80px); line-height: 1; opacity: .85;
     margin: 0 .08em; }
   form { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: min(400px, 100%);
@@ -88,8 +89,9 @@
   const el = id => document.getElementById(id), pad = n => String(n).padStart(2, "0");
   function tick() {
     let s = Math.max(0, Math.floor((LAUNCH - Date.now()) / 1000));
-    el("cd-d").textContent = pad(Math.floor(s / 86400)); s %= 86400;
-    el("cd-h").textContent = pad(Math.floor(s / 3600)); s %= 3600;
+    const tight = v => { const t = pad(v); return t[0] === "1" ? '<span class="one">1</span>' + t.slice(1) : t; };
+    el("cd-d").innerHTML = tight(Math.floor(s / 86400)); s %= 86400;
+    el("cd-h").innerHTML = tight(Math.floor(s / 3600)); s %= 3600;
     el("cd-m").textContent = pad(Math.floor(s / 60));
     el("cd-s").textContent = pad(s % 60);
   }
