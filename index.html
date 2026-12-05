@@ -25,6 +25,7 @@
   .count { display: flex; align-items: center; transform: translateZ(0); contain: paint; padding: .1em .2em; font-variant-numeric: tabular-nums; }
   .num { position: relative; font-family: "DSEG7", "Space Grotesk", monospace; font-weight: 400; font-size: clamp(36px, 9vw, 80px);
     line-height: 1.25; letter-spacing: .04em; padding: 0 .06em; display: inline-block; }
+  .count.rp { background: rgba(0,0,0,.004); }
   .one { display: inline-block; margin-left: -.4em; }
   .sep { font-family: "DSEG7", "Space Grotesk", monospace; font-size: clamp(36px, 9vw, 80px); line-height: 1; opacity: .85;
     margin: 0 .08em; }
@@ -95,6 +96,7 @@
     el("cd-h").innerHTML = tight(Math.floor(s / 3600)); s %= 3600;
     el("cd-m").textContent = pad(Math.floor(s / 60));
     el("cd-s").textContent = pad(s % 60);
+    const cnt = document.querySelector(".count"); cnt.classList.toggle("rp");
   }
   tick(); setInterval(tick, 1000);
 
