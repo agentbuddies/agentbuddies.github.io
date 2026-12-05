@@ -84,6 +84,8 @@
     border-right: 1px solid rgba(255,255,255,.16); box-shadow: 0 0 60px rgba(0,0,0,.35); transform: translateX(-102%); transition: transform .4s cubic-bezier(.2,.8,.2,1);
     overflow-y: auto; overscroll-behavior: contain; }
   .gl.on { transform: none; }
+  .gl { scrollbar-width: none; -ms-overflow-style: none; }
+  .gl::-webkit-scrollbar { display: none; }
   .gl-close { position: absolute; top: 12px; right: 14px; }
   .gl-body { padding: 56px 26px 40px; font-size: 13px; line-height: 1.55; color: rgba(255,255,255,.78); }
   .gl-body h2 { font-size: 22px; font-weight: 500; color: #fff; margin-bottom: 12px; }
