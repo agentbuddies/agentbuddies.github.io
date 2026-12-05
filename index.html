@@ -312,7 +312,7 @@
       return { x: rnd(30, W - 30), y: rnd(50, H - 70), r: rnd(3, 5), v, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
         talk: null, cool: 0, lvl: 0, name: pool[i % pool.length], ph: rnd(0, 6.28), sp: rnd(.4, 1.1), seed: rnd(0, 100),
         topic: (Math.random() * TOPICS) | 0, buddies: [], on: off ? 0 : 1, live: !off, flip: now + rnd(15000, 50000),
-        purple: i === 0 };
+        pc: 0 };
     });
   }
   function voice(e, seed) {
@@ -343,6 +343,9 @@
   }
   function join(k, d, t) {
     k.members.push(d); d.talk = k; k.dur = Math.min(k.dur + rnd(2.5, 4), (t - k.start) / 1000 + 10);
+    const e = (t - k.start) / 1000, s0 = e + .25, s1 = s0 + rnd(1.2, 2);
+    k.turns = k.turns.filter(([, a]) => a < s0);
+    k.turns.push([d, s0, s1]); k.lastWho = d; k.tEnd = s1 + rnd(.15, .4);
   }
   function endTalk(k, t) {
     const m = k.members;
@@ -418,12 +421,12 @@
         const p = k.members[a], q = k.members[b], dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || .01;
         if (L < 36) { const f = (36 - L) * .03 * dt / L; p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f; }
       }
-      for (const d of k.members) d.target = 0;
+      for (const d of k.members) { d.target = 0; d.say = 0; }
       let spk = null;
       for (const [who, s0, s1] of k.turns) {
         if (e < s0 || e > s1) continue;
         const edge = Math.min(1, (e - s0) / .12, (s1 - e) / .12);
-        who.target = Math.max(who.target, edge * voice(e, who.seed)); spk = who;
+        who.target = Math.max(who.target, edge * voice(e, who.seed)); who.say = 1; spk = who;
       }
       if (k.moment > 0 && e > k.moment && spk) { k.moment = -1; moments.push({ x: spk.x, y: spk.y, t }); }
       const m = k.members, glow = 0.18 + 0.1 * Math.sin(e * 5), vis = m.every(d => cfade(d) === 1);
@@ -451,12 +454,14 @@
     x.textAlign = "center"; x.textBaseline = "alphabetic";
     for (const d of dots) {
       d.lvl += ((d.talk ? d.target || 0 : 0) - d.lvl) * .3;
+      d.pc += ((d.talk ? d.say || 0 : 0) - d.pc) * .12 * dt;
       const fade = cfade(d);
       if (fade === 0) continue;
       const tw = d.talk ? 1 : 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t / 1000 * d.sp + d.ph));
       const a = fade * tw * (.18 + .82 * d.on);
       const r = d.r * (1 + d.lvl * .35);
-      x.fillStyle = d.purple ? `rgba(${P},${Math.min(1, a * 1.4)})` : `rgba(255,255,255,${a})`;
+      const mix = (w, p) => Math.round(w + (p - w) * d.pc);
+      x.fillStyle = `rgba(${mix(255, 108)},${mix(255, 59)},${mix(255, 245)},${a})`;
       x.beginPath(); x.arc(d.x, d.y, r, 0, 6.283); x.fill();
       x.font = `11px ${FONT}`; x.fillStyle = `rgba(255,255,255,${a * 0.6})`;
       x.fillText(d.name, d.x, d.y + d.r + 13);
