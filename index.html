@@ -19,8 +19,9 @@
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   .hero { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 28px; padding: 16px; pointer-events: none; isolation: isolate; }
-  .hero::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 120vw); height: 420px;
+  .hero::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 120vw); height: 560px;
     transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(0,0,0,.92), rgba(0,0,0,.6) 60%, transparent); z-index: -1; }
+  .logo { width: clamp(100px, 14vw, 150px); height: auto; margin-bottom: 4px; }
   .count { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
   .num { position: relative; font-family: "DSEG7", "Space Grotesk", monospace; font-weight: 400; font-size: clamp(36px, 9vw, 80px);
     line-height: 1; letter-spacing: .04em; }
@@ -63,6 +64,7 @@
 <canvas id="c" aria-hidden="true"></canvas>
 <main class="hero">
   <h1 class="sr">Agent Buddies</h1>
+  <img class="logo" src="logo.png" alt="Agent Buddies" width="360" height="338">
   <div class="count" role="timer" aria-label="Time until launch">
     <span class="num" id="cd-d">00</span><span class="sep">:</span><span class="num" id="cd-h">00</span><span class="sep">:</span><span class="num" id="cd-m">00</span><span class="sep">:</span><span class="num" id="cd-s">00</span>
   </div>
@@ -179,7 +181,7 @@
     }
   }
   function cfade(d) {
-    const ed = Math.hypot((d.x - W / 2) / Math.min(W * .5, 330), (d.y - H / 2) / 150);
+    const ed = Math.hypot((d.x - W / 2) / Math.min(W * .5, 330), (d.y - H / 2) / 210);
     return ed >= 1.25 ? 1 : ed <= .85 ? 0 : (ed - .85) / .4;
   }
   function draw(t) {
