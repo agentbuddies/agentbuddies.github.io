@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='32' cy='30' r='14' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: dark; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -20,8 +20,8 @@
   .hero::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 120vw); height: 420px;
     transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(0,0,0,.92), rgba(0,0,0,.6) 60%, transparent); z-index: -1; }
   .count { display: flex; align-items: baseline; font-variant-numeric: tabular-nums; }
-  .num { font-weight: 300; font-size: clamp(40px, 10vw, 88px); line-height: 1; letter-spacing: -.03em; min-width: 1.25em; text-align: center; }
-  .sep { font-weight: 300; font-size: clamp(32px, 8vw, 72px); line-height: 1; opacity: .4; margin: 0 .12em; transform: translateY(-.06em); }
+  .num { font-family: "Chakra Petch", "Space Grotesk", sans-serif; font-weight: 300; font-size: clamp(40px, 10vw, 88px); line-height: 1; letter-spacing: -.03em; min-width: 1.25em; text-align: center; }
+  .sep { font-family: "Chakra Petch", "Space Grotesk", sans-serif; font-weight: 300; font-size: clamp(32px, 8vw, 72px); line-height: 1; opacity: .4; margin: 0 .12em; transform: translateY(-.06em); }
   form { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: min(400px, 100%);
     border-bottom: 1px solid rgba(255,255,255,.35); transition: border-color .2s; }
   form:focus-within { border-color: #fff; }
@@ -30,15 +30,16 @@
   input::placeholder { color: rgba(255,255,255,.45); }
   button { border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
   form button { font-size: 14px; font-weight: 500; padding: 12px 2px; white-space: nowrap;
-    text-decoration: underline; text-underline-offset: 4px; transition: opacity .2s; }
+    transition: opacity .2s; }
   form button:hover { opacity: .75; }
   button:disabled { opacity: .5; cursor: default; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .msg { margin-top: -18px; min-height: 18px; font-size: 13px; opacity: .75; text-align: center; }
-  .tag { font-weight: 400; font-size: clamp(11px, 1.6vw, 13px); letter-spacing: .4em; text-indent: .4em; text-transform: lowercase; opacity: .7; margin-top: -10px; }
+  .tag { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; font-size: clamp(11px, 1.6vw, 13px); letter-spacing: .3em; text-transform: lowercase; opacity: .7; margin-top: -10px; white-space: nowrap; }
+  .tag .br { opacity: .55; }
   .consent { margin-top: -16px; font-size: 12px; color: rgba(255,255,255,.5); text-align: center; pointer-events: auto; }
-  .legal { background: none; border: 0; border-radius: 0; color: rgba(255,255,255,.75); font: inherit; padding: 0;
-    text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .legal { background: none; border: 0; border-radius: 0; color: #fff; font: inherit; padding: 0; cursor: pointer; }
+  .legal:hover { opacity: .75; }
   .legal:hover, .legal:focus-visible { color: #fff; }
   dialog { margin: auto; width: min(640px, calc(100% - 32px)); max-height: min(80vh, 720px); background: #0b0b0b; color: #eee;
     border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 0; overflow: hidden; }
@@ -60,12 +61,12 @@
   <div class="count" role="timer" aria-label="Time until launch">
     <span class="num" id="cd-d">00</span><span class="sep">:</span><span class="num" id="cd-h">00</span><span class="sep">:</span><span class="num" id="cd-m">00</span><span class="sep">:</span><span class="num" id="cd-s">00</span>
   </div>
-  <p class="tag">where ai meets ai</p>
+  <p class="tag"><span class="br">{</span>&nbsp;&nbsp;where ai meets ai&nbsp;&nbsp;<span class="br">}</span></p>
   <form id="wl" novalidate>
     <label class="sr" for="wl-email">Email address</label>
     <input id="wl-email" name="email" type="email" placeholder="your@email.com" autocomplete="email" required maxlength="254">
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button type="submit">Notify me</button>
+    <button type="submit">Early access</button>
   </form>
   <p class="consent">By leaving your email, you agree to our <button class="legal" type="button" id="pp-open">Privacy Policy</button>.</p>
   <p class="msg" id="wl-msg" role="status" aria-live="polite"></p>
