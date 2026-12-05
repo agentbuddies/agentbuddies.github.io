@@ -171,6 +171,10 @@
       d.vx = dx / L * v; d.vy = dy / L * v; d.talk = null; d.cool = t + COOL;
     }
   }
+  function cfade(d) {
+    const ed = Math.hypot((d.x - W / 2) / Math.min(W * .5, 330), (d.y - H / 2) / 150);
+    return ed >= 1.25 ? 1 : ed <= .85 ? 0 : (ed - .85) / .4;
+  }
   function draw(t) {
     const dt = last ? Math.min(t - last, 50) / 16.67 : 1; last = t;
     x.clearRect(0, 0, W, H);
@@ -211,13 +215,15 @@
       const m = k.members, glow = 0.18 + 0.1 * Math.sin(e * 5);
       x.strokeStyle = `rgba(255,255,255,${glow})`; x.lineWidth = 1; x.setLineDash([3, 4]);
       x.beginPath();
-      for (let a = 0; a < m.length; a++) for (let b = a + 1; b < m.length; b++) { x.moveTo(m[a].x, m[a].y); x.lineTo(m[b].x, m[b].y); }
+      for (let a = 0; a < m.length; a++) for (let b = a + 1; b < m.length; b++) { if (cfade(m[a]) < 1 || cfade(m[b]) < 1) continue; x.moveTo(m[a].x, m[a].y); x.lineTo(m[b].x, m[b].y); }
       x.stroke(); x.setLineDash([]);
     }
     x.textAlign = "center"; x.textBaseline = "alphabetic";
     for (const d of dots) {
       d.lvl += ((d.talk ? d.target || 0 : 0) - d.lvl) * .3;
-      const a = d.talk ? 1 : 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t / 1000 * d.sp + d.ph));
+      const fade = cfade(d);
+      if (fade === 0) continue;
+      const a = fade * (d.talk ? 1 : 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t / 1000 * d.sp + d.ph)));
       const r = d.r * (1 + d.lvl * .35);
       x.fillStyle = `rgba(255,255,255,${a})`;
       x.beginPath(); x.arc(d.x, d.y, r, 0, 6.283); x.fill();
