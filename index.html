@@ -8,8 +8,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='32' cy='30' r='14' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: "DSEG7"; src: url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Regular.woff2") format("woff2");
+    font-display: swap; }
   :root { color-scheme: dark; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; background: #000; color: #fff; overflow: hidden;
@@ -19,9 +21,12 @@
     gap: 28px; padding: 16px; pointer-events: none; isolation: isolate; }
   .hero::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 120vw); height: 420px;
     transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(0,0,0,.92), rgba(0,0,0,.6) 60%, transparent); z-index: -1; }
-  .count { display: flex; align-items: baseline; font-variant-numeric: tabular-nums; }
-  .num { font-family: "Chakra Petch", "Space Grotesk", sans-serif; font-weight: 300; font-size: clamp(40px, 10vw, 88px); line-height: 1; letter-spacing: -.03em; min-width: 1.25em; text-align: center; }
-  .sep { font-family: "Chakra Petch", "Space Grotesk", sans-serif; font-weight: 300; font-size: clamp(32px, 8vw, 72px); line-height: 1; opacity: .4; margin: 0 .12em; transform: translateY(-.06em); }
+  .count { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+  .num { position: relative; font-family: "DSEG7", "Space Grotesk", monospace; font-weight: 400; font-size: clamp(36px, 9vw, 80px);
+    line-height: 1; letter-spacing: .04em; }
+  .num::before { content: "88"; position: absolute; inset: 0; opacity: .08; }
+  .sep { font-family: "DSEG7", "Space Grotesk", monospace; font-size: clamp(36px, 9vw, 80px); line-height: 1; opacity: .85;
+    margin: 0 .08em; }
   form { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: min(400px, 100%);
     border-bottom: 1px solid rgba(255,255,255,.35); transition: border-color .2s; }
   form:focus-within { border-color: #fff; }
