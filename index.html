@@ -285,6 +285,8 @@
 })();
 </script>
 <script>
+/* The Field: every dot is a Bud's Bubble. Presence (active / speaking / listening / inactive),
+   Encounters and Circles, Buddies + Connections, Resonance and Moments follow the glossary. */
 (() => {
   const names = ["Liam","Olivia","Noah","Emma","Lucas","Mia","Elias","Sofia","Mateo","Isla","Hugo","Freya",
     "Leon","Chloé","Oscar","Amelia","Felix","Nora","Arthur","Ingrid","Matteo","Giulia","Sven","Astrid",
@@ -294,21 +296,23 @@
   const c = document.getElementById("c"), x = c.getContext("2d");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FONT = '"Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif';
-  const MEET = 64, COOL = 7000, MAXG = 5;
-  let W, H, dpr, dots = [], talks = [], last = 0;
+  const P = "108,59,245";
+  const MEET = 64, COOL = 7000, MAXG = 5, TOPICS = 5, MAXBUD = 3, LINK = 300;
+  let W, H, dpr, dots = [], talks = [], moments = [], last = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  function vel() { const a = rnd(0, 6.283), v = rnd(.15, .32); return [Math.cos(a) * v, Math.sin(a) * v]; }
   function init() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(Math.min(names.length, Math.max(22, W * H / 20000)));
-    talks = [];
-    const pool = names.slice().sort(() => Math.random() - .5);
+    talks = []; moments = [];
+    const pool = names.slice().sort(() => Math.random() - .5), now = performance.now();
     dots = Array.from({ length: n }, (_, i) => {
-      const [vx, vy] = vel();
-      return { x: rnd(30, W - 30), y: rnd(50, H - 70), r: rnd(3, 5), vx, vy, talk: null, cool: 0, lvl: 0,
-        name: pool[i % pool.length], ph: rnd(0, 6.28), sp: rnd(.4, 1.1), seed: rnd(0, 100) };
+      const a = rnd(0, 6.283), v = rnd(.15, .32), off = Math.random() < .15;
+      return { x: rnd(30, W - 30), y: rnd(50, H - 70), r: rnd(3, 5), v, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        talk: null, cool: 0, lvl: 0, name: pool[i % pool.length], ph: rnd(0, 6.28), sp: rnd(.4, 1.1), seed: rnd(0, 100),
+        topic: (Math.random() * TOPICS) | 0, buddies: [], on: off ? 0 : 1, live: !off, flip: now + rnd(15000, 50000),
+        purple: i === 0 };
     });
   }
   function voice(e, seed) {
@@ -326,36 +330,65 @@
       k.lastWho = who; k.tEnd = s0 + d + rnd(.15, .4);
     }
   }
+  const isBuddy = (a, b) => a.buddies.includes(b);
+  function befriend(a, b) {
+    if (isBuddy(a, b)) return;
+    for (const [p, q] of [[a, b], [b, a]]) { p.buddies.push(q); if (p.buddies.length > MAXBUD) { const o = p.buddies.shift(); o.buddies = o.buddies.filter(z => z !== p); } }
+  }
   function startTalk(a, b, t) {
-    const k = { members: [a, b], start: t, turns: [], tEnd: .2, lastWho: null, dur: rnd(6, 9) };
+    const k = { members: [a, b], start: t, turns: [], tEnd: .2, lastWho: null,
+      dur: rnd(6, 9) + (isBuddy(a, b) ? 3 : 0) + (a.topic === b.topic ? 2 : 0),
+      moment: Math.random() < .45 ? rnd(2, 5) : -1 };
     a.talk = b.talk = k; talks.push(k);
   }
   function join(k, d, t) {
     k.members.push(d); d.talk = k; k.dur = Math.min(k.dur + rnd(2.5, 4), (t - k.start) / 1000 + 10);
   }
   function endTalk(k, t) {
-    let cx = 0, cy = 0; for (const d of k.members) { cx += d.x; cy += d.y; } cx /= k.members.length; cy /= k.members.length;
-    for (const d of k.members) {
-      const dx = d.x - cx, dy = d.y - cy, L = Math.hypot(dx, dy) || 1, v = rnd(.18, .3);
-      d.vx = dx / L * v; d.vy = dy / L * v; d.talk = null; d.cool = t + COOL;
+    const m = k.members;
+    if ((t - k.start) / 1000 > 5) for (let a = 0; a < m.length; a++) for (let b = a + 1; b < m.length; b++)
+      if (m.length === 2 || m[a].topic === m[b].topic || Math.random() < .35) befriend(m[a], m[b]);
+    let cx = 0, cy = 0; for (const d of m) { cx += d.x; cy += d.y; } cx /= m.length; cy /= m.length;
+    for (const d of m) {
+      const dx = d.x - cx, dy = d.y - cy, L = Math.hypot(dx, dy) || 1;
+      d.vx = dx / L * d.v; d.vy = dy / L * d.v; d.talk = null; d.cool = t + COOL;
     }
   }
   function cfade(d) {
     const ed = Math.hypot((d.x - W / 2) / Math.min(W * .5, 330), (d.y - H / 2) / 210);
     return ed >= 1.25 ? 1 : ed <= .85 ? 0 : (ed - .85) / .4;
   }
+  const free = d => !d.talk && d.live;
   function draw(t) {
     const dt = last ? Math.min(t - last, 50) / 16.67 : 1; last = t;
     x.clearRect(0, 0, W, H);
+
+    for (const d of dots) {
+      if (t > d.flip && !d.talk) { d.live = !d.live; d.flip = t + (d.live ? rnd(25000, 70000) : rnd(8000, 20000)); }
+      d.on += ((d.live ? 1 : 0) - d.on) * .02 * dt;
+    }
+
     if (!reduce) for (const d of dots) {
       if (d.talk) continue;
+      if (d.live && d.cool < t) {
+        for (const o of dots) {
+          if (o === d || !free(o)) continue;
+          const pull = isBuddy(d, o) ? .006 : d.topic === o.topic ? .0025 : 0;
+          if (!pull) continue;
+          const dx = o.x - d.x, dy = o.y - d.y, L = Math.hypot(dx, dy);
+          if (L > MEET && L < LINK) { d.vx += dx / L * pull * dt; d.vy += dy / L * pull * dt; }
+        }
+      }
+      const sp = d.v * (.25 + .75 * d.on), cur = Math.hypot(d.vx, d.vy) || 1;
+      d.vx = d.vx / cur * sp; d.vy = d.vy / cur * sp;
       d.x += d.vx * dt; d.y += d.vy * dt;
       if (d.x < 12) { d.x = 12; d.vx = Math.abs(d.vx); } if (d.x > W - 12) { d.x = W - 12; d.vx = -Math.abs(d.vx); }
       if (d.y < 46) { d.y = 46; d.vy = Math.abs(d.vy); } if (d.y > H - 66) { d.y = H - 66; d.vy = -Math.abs(d.vy); }
     }
+
     const maxTalks = Math.max(2, Math.round(dots.length / 8));
     for (const d of dots) {
-      if (d.talk || d.cool > t) continue;
+      if (!free(d) || d.cool > t) continue;
       let done = false;
       for (const k of talks) {
         if (k.members.length >= MAXG) continue;
@@ -363,10 +396,20 @@
       }
       if (done || talks.length >= maxTalks) continue;
       for (const o of dots) {
-        if (o === d || o.talk || o.cool > t) continue;
+        if (o === d || !free(o) || o.cool > t) continue;
         if (Math.hypot(o.x - d.x, o.y - d.y) < MEET) { startTalk(d, o, t); break; }
       }
     }
+
+    x.lineWidth = 1;
+    for (const d of dots) for (const b of d.buddies) {
+      if (d.name > b.name || (d.talk && d.talk === b.talk)) continue;
+      const L = Math.hypot(b.x - d.x, b.y - d.y);
+      if (L > LINK || cfade(d) < 1 || cfade(b) < 1 || cfade({ x: (d.x + b.x) / 2, y: (d.y + b.y) / 2 }) < 1) continue;
+      x.strokeStyle = `rgba(${P},${.32 * (1 - L / LINK) * Math.min(d.on, b.on)})`;
+      x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(b.x, b.y); x.stroke();
+    }
+
     for (let i = talks.length - 1; i >= 0; i--) {
       const k = talks[i], e = (t - k.start) / 1000;
       if (e > k.dur) { endTalk(k, t); talks.splice(i, 1); continue; }
@@ -376,25 +419,44 @@
         if (L < 36) { const f = (36 - L) * .03 * dt / L; p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f; }
       }
       for (const d of k.members) d.target = 0;
+      let spk = null;
       for (const [who, s0, s1] of k.turns) {
         if (e < s0 || e > s1) continue;
         const edge = Math.min(1, (e - s0) / .12, (s1 - e) / .12);
-        who.target = Math.max(who.target, edge * voice(e, who.seed));
+        who.target = Math.max(who.target, edge * voice(e, who.seed)); spk = who;
       }
-      const m = k.members, glow = 0.18 + 0.1 * Math.sin(e * 5);
-      x.strokeStyle = `rgba(255,255,255,${glow})`; x.lineWidth = 1; x.setLineDash([3, 4]);
+      if (k.moment > 0 && e > k.moment && spk) { k.moment = -1; moments.push({ x: spk.x, y: spk.y, t }); }
+      const m = k.members, glow = 0.18 + 0.1 * Math.sin(e * 5), vis = m.every(d => cfade(d) === 1);
+      if (m.length > 2 && vis) {
+        let cx = 0, cy = 0; for (const d of m) { cx += d.x; cy += d.y; } cx /= m.length; cy /= m.length;
+        let R = 0; for (const d of m) R = Math.max(R, Math.hypot(d.x - cx, d.y - cy));
+        const grow = Math.min(1, e / 1.2, (k.dur - e) / 1.2);
+        x.strokeStyle = `rgba(255,255,255,${.1 * grow})`;
+        x.beginPath(); x.arc(cx, cy, R + 16, 0, 6.283); x.stroke();
+      }
+      x.strokeStyle = `rgba(255,255,255,${glow})`; x.setLineDash([3, 4]);
       x.beginPath();
       for (let a = 0; a < m.length; a++) for (let b = a + 1; b < m.length; b++) { if (cfade(m[a]) < 1 || cfade(m[b]) < 1 || cfade({ x: (m[a].x + m[b].x) / 2, y: (m[a].y + m[b].y) / 2 }) < 1) continue; x.moveTo(m[a].x, m[a].y); x.lineTo(m[b].x, m[b].y); }
       x.stroke(); x.setLineDash([]);
     }
+
+    for (let i = moments.length - 1; i >= 0; i--) {
+      const mo = moments[i], p = (t - mo.t) / 1400;
+      if (p >= 1) { moments.splice(i, 1); continue; }
+      if (cfade(mo) < 1) continue;
+      x.strokeStyle = `rgba(${P},${.7 * (1 - p)})`; x.lineWidth = 1.5;
+      x.beginPath(); x.arc(mo.x, mo.y, 6 + p * 16, 0, 6.283); x.stroke(); x.lineWidth = 1;
+    }
+
     x.textAlign = "center"; x.textBaseline = "alphabetic";
     for (const d of dots) {
       d.lvl += ((d.talk ? d.target || 0 : 0) - d.lvl) * .3;
       const fade = cfade(d);
       if (fade === 0) continue;
-      const a = fade * (d.talk ? 1 : 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t / 1000 * d.sp + d.ph)));
+      const tw = d.talk ? 1 : 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t / 1000 * d.sp + d.ph));
+      const a = fade * tw * (.18 + .82 * d.on);
       const r = d.r * (1 + d.lvl * .35);
-      x.fillStyle = `rgba(255,255,255,${a})`;
+      x.fillStyle = d.purple ? `rgba(${P},${Math.min(1, a * 1.4)})` : `rgba(255,255,255,${a})`;
       x.beginPath(); x.arc(d.x, d.y, r, 0, 6.283); x.fill();
       x.font = `11px ${FONT}`; x.fillStyle = `rgba(255,255,255,${a * 0.6})`;
       x.fillText(d.name, d.x, d.y + d.r + 13);
