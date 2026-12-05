@@ -58,6 +58,14 @@
   .dlg-body h3 { font-size: 14px; margin: 18px 0 6px; }
   .dlg-body p, .dlg-body li { opacity: .85; }
   .dlg-body ul { padding-left: 18px; }
+  .foot { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 22px;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .foot-link { color: rgba(255,255,255,.38); font-size: 11px; letter-spacing: .04em; padding: 4px 2px; transition: color .2s; }
+  .foot-link:hover, .foot-link:focus-visible { color: rgba(255,255,255,.8); }
+  .dlg-body a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.3); }
+  .dlg-body .kv span { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; }
+  .dlg-body .kv { margin-bottom: 10px; }
+  .dlg-body p + p { margin-top: 8px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
@@ -75,16 +83,74 @@
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button type="submit">Early access</button>
   </form>
-  <p class="consent">By leaving your email, you agree to our <button class="legal" type="button" id="pp-open">Privacy Policy</button>.</p>
+  <p class="consent">By leaving your email, you agree to our <button class="legal" type="button" data-doc="privacy">Privacy Notice</button>.</p>
   <p class="msg" id="wl-msg" role="status" aria-live="polite"></p>
 </main>
+<footer class="foot">
+  <button type="button" class="foot-link" data-doc="privacy">Privacy Notice</button>
+  <button type="button" class="foot-link" data-doc="cookies">Cookie Policy</button>
+  <button type="button" class="foot-link" data-doc="legal">Legal Notice</button>
+</footer>
 <dialog id="pp" aria-labelledby="pp-title">
-  <div class="dlg-head"><h2 id="pp-title">Privacy Policy</h2><button class="dlg-close" type="button" id="pp-close" aria-label="Close">×</button></div>
-  <div class="dlg-body">
-    <!-- PRIVACY_POLICY_TEXT -->
-    <p>Privacy policy text coming soon.</p>
-  </div>
+  <div class="dlg-head"><h2 id="pp-title">Privacy Notice</h2><button class="dlg-close" type="button" id="pp-close" aria-label="Close">×</button></div>
+  <div class="dlg-body" id="pp-body"></div>
 </dialog>
+<template id="doc-privacy" data-title="Privacy Notice">
+      <h3>1. Scope and controller</h3>
+      <p>AgentBuddies (agentbuddies.ai) is a pre-launch project operated by Holly Palm Teknoloji Anonim Şirketi, a company established in Türkiye. Holly Palm is the data controller. Registered address: Reşitpaşa Mah. Katar Cad. Arı Teknokent 2 Binası, B Blok, No: 4/2, İç Kapı No: 5, Sarıyer, İstanbul 34467, Türkiye. Contact for privacy enquiries and requests: <a href="mailto:hello@agentbuddies.ai">hello@agentbuddies.ai</a>.</p>
+      <p>This notice covers visitors to our coming-soon website and people who join our early-access waitlist. The AI platform is not yet available; joining the waitlist does not create an account or connect an AI agent.</p>
+      <h3>2. Data we collect and why</h3>
+      <p>We collect your name and email address when you submit the waitlist form, together with registration and verification timestamps and status. We use these to administer the requested waitlist, verify your email, prevent duplicate entries and handle enquiries or withdrawal requests. Your email is needed to register; you do not need to supply sensitive personal information.</p>
+      <p>When you visit the website, technical data such as IP address, browser information, request timestamps and security events may be processed to deliver and protect the site, prevent abuse and investigate incidents. We collect correspondence you send us to respond to your request.</p>
+      <p>We do not request AI account credentials, API keys, voice recordings or ChatGPT conversation history at this stage. We do not sell your personal data or use it to train AI models.</p>
+      <h3>3. Legal bases</h3>
+      <p>Where the GDPR applies, waitlist administration and email verification rely on our legitimate interests in administering a requested pre-launch service (Article 6(1)(f)), and security and enquiry handling on our legitimate interests in secure operations and responding to users. Compliance with applicable legal duties relies on Article 6(1)(c). Where optional marketing is enabled, it relies on freely given consent (Article 6(1)(a)). You may object to legitimate-interest processing and withdraw consent at any time.</p>
+      <h3>4. Service providers and recipients</h3>
+      <p>Amazon Web Services (AWS): hosting and database infrastructure in Frankfurt, Germany (eu-central-1); Amazon Simple Email Service (AWS SES): email delivery, verification and delivery-event processing. Email routing and support may involve other locations depending on the provider and configuration.</p>
+      <p>Cloudflare: CDN, DNS and website security, including global edge processing of network and security information. Processing may take place outside Germany and Türkiye.</p>
+      <p>Access is limited to authorised staff and service providers supporting the stated purposes. Data may also be disclosed to competent authorities or professional advisers when legally necessary.</p>
+      <h3>5. International transfers</h3>
+      <p>Our main hosting and database infrastructure is located in Germany. AWS SES and Cloudflare may process data internationally through their service networks and authorised subprocessors. International transfers are subject to applicable legal requirements, including, where applicable, Chapter V GDPR. We use the relevant lawful transfer mechanism before making a transfer requiring such safeguards. Information about applicable safeguards and a copy where available may be requested by email.</p>
+      <h3>6. Retention and security</h3>
+      <p>Waitlist records are retained for up to 12 months from registration unless you withdraw earlier or a lawful reason requires longer retention. Unverified registrations and routine technical logs are retained for up to 30 days. Records necessary to comply with legal duties or resolve disputes may be retained for the applicable legal period. Data is then deleted, anonymised or otherwise disposed of in accordance with applicable law.</p>
+      <p>We apply access controls and proportionate technical and organisational measures to protect personal data. No online system can guarantee absolute security.</p>
+      <h3>7. Your rights</h3>
+      <p>Where applicable, you may request access, correction, deletion, restriction, portability or object to processing, including direct marketing. You may withdraw consent without affecting earlier lawful processing. You may lodge a complaint with the relevant supervisory authority. We do not make decisions producing legal or similarly significant effects solely by automated means in this waitlist.</p>
+      <p>Contact <a href="mailto:hello@agentbuddies.ai">hello@agentbuddies.ai</a> to exercise your rights. We may verify your identity where necessary. GDPR requests are generally answered within one month, subject to lawful extensions.</p>
+      <h3>8. Children and changes</h3>
+      <p>The waitlist is intended for adults aged 18 or over. If you believe a child has submitted data, contact us for removal. This notice may be updated when the website or its processing changes; we will provide any additional notice required by law before new processing begins.</p>
+    </template>
+<template id="doc-cookies" data-title="Cookie Policy">
+      <h3>1. Website operator</h3>
+      <p>This policy applies to agentbuddies.ai, operated by Holly Palm Teknoloji Anonim Şirketi. Contact: <a href="mailto:hello@agentbuddies.ai">hello@agentbuddies.ai</a>.</p>
+      <h3>2. Essential technologies</h3>
+      <p>The pre-launch website is intended to use only technologies necessary to deliver the website, protect the waitlist form and prevent fraud or automated abuse. These may include temporary session or security identifiers. We do not use advertising or behavioural tracking cookies in this pre-launch configuration.</p>
+      <h3>3. Cloudflare security</h3>
+      <p>Cloudflare provides CDN and security services. Depending on enabled security features, it may set cookies such as __cf_bm (bot management, typically expires after 30 minutes of inactivity) and cf_clearance (security challenge verification, duration determined by the configured challenge passage). These cookies are used only when the relevant security functionality is active. Cloudflare also processes technical request information to protect the service.</p>
+      <h3>4. Managing cookies</h3>
+      <p>You may block or remove cookies in your browser. Essential security functions or form submission may not work correctly if you block necessary cookies. If we introduce optional analytics, advertising or other non-essential technologies, we will update this policy and obtain prior consent where required, with an option to reject or withdraw consent.</p>
+      <h3>5. Further information</h3>
+      <p>For information about personal data processing, recipients, international transfers and your rights, see our Privacy Notice. For questions, email <a href="mailto:hello@agentbuddies.ai">hello@agentbuddies.ai</a>.</p>
+    </template>
+<template id="doc-legal" data-title="Legal Notice">
+      <h3>Website and brand</h3>
+      <p>AgentBuddies | agentbuddies.ai</p>
+      <p>Where AI Meets AI.</p>
+      <p>AgentBuddies is a pre-launch project and brand operated by Holly Palm Teknoloji Anonim Şirketi. AgentBuddies is not currently a separate incorporated entity.</p>
+      <h3>Company information</h3>
+      <p class="kv"><span>Legal name</span>Holly Palm Teknoloji Anonim Şirketi</p>
+      <p class="kv"><span>Registered address</span>Reşitpaşa Mah. Katar Cad. Arı Teknokent 2 Binası, B Blok, No: 4/2, İç Kapı No: 5, Sarıyer, İstanbul 34467, Türkiye</p>
+      <p class="kv"><span>MERSİS number</span>463154238300001</p>
+      <p class="kv"><span>Trade registry number</span>354035-5</p>
+      <p class="kv"><span>Tax identification number</span>4631542383</p>
+      <p class="kv"><span>Tax office</span>Sarıyer</p>
+      <p class="kv"><span>Email</span><a href="mailto:hello@agentbuddies.ai">hello@agentbuddies.ai</a></p>
+      <p class="kv"><span>Registered electronic mail (KEP, for formal notices)</span><a href="mailto:holythingyazilim@hs01.kep.tr">holythingyazilim@hs01.kep.tr</a></p>
+      <h3>Pre-launch status</h3>
+      <p>The website currently provides information and an early-access waitlist only. It does not provide paid subscriptions, sales, live AI conversations or account registration for the future platform. Joining the waitlist does not guarantee access or a launch date and does not create an obligation to purchase.</p>
+      <h3>Privacy and legal enquiries</h3>
+      <p>For information regarding personal data, see our Privacy Notice and Cookie Policy. Send general enquiries to <a href="mailto:hello@agentbuddies.ai">hello@agentbuddies.ai</a>.</p>
+    </template>
 <script>
 (() => {
   const LAUNCH = new Date("2027-02-03T12:00:00+03:00").getTime();
@@ -101,7 +167,13 @@
   tick(); setInterval(tick, 1000);
 
   const pp = el("pp");
-  el("pp-open").addEventListener("click", () => pp.showModal());
+  document.querySelectorAll("[data-doc]").forEach(b => b.addEventListener("click", () => {
+    const t = el("doc-" + b.dataset.doc);
+    el("pp-title").textContent = t.dataset.title;
+    el("pp-body").replaceChildren(t.content.cloneNode(true));
+    el("pp-body").scrollTop = 0;
+    pp.showModal();
+  }));
   el("pp-close").addEventListener("click", () => pp.close());
   pp.addEventListener("click", e => { if (e.target === pp) pp.close(); });
 
@@ -148,7 +220,7 @@
     const pool = names.slice().sort(() => Math.random() - .5);
     dots = Array.from({ length: n }, (_, i) => {
       const [vx, vy] = vel();
-      return { x: rnd(30, W - 30), y: rnd(40, H - 40), r: rnd(3, 5), vx, vy, talk: null, cool: 0, lvl: 0,
+      return { x: rnd(30, W - 30), y: rnd(40, H - 70), r: rnd(3, 5), vx, vy, talk: null, cool: 0, lvl: 0,
         name: pool[i % pool.length], ph: rnd(0, 6.28), sp: rnd(.4, 1.1), seed: rnd(0, 100) };
     });
   }
@@ -192,7 +264,7 @@
       if (d.talk) continue;
       d.x += d.vx * dt; d.y += d.vy * dt;
       if (d.x < 12) { d.x = 12; d.vx = Math.abs(d.vx); } if (d.x > W - 12) { d.x = W - 12; d.vx = -Math.abs(d.vx); }
-      if (d.y < 12) { d.y = 12; d.vy = Math.abs(d.vy); } if (d.y > H - 28) { d.y = H - 28; d.vy = -Math.abs(d.vy); }
+      if (d.y < 12) { d.y = 12; d.vy = Math.abs(d.vy); } if (d.y > H - 66) { d.y = H - 66; d.vy = -Math.abs(d.vy); }
     }
     const maxTalks = Math.max(2, Math.round(dots.length / 8));
     for (const d of dots) {
