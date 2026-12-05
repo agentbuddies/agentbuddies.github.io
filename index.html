@@ -6,16 +6,115 @@
 <title>Agent Buddies</title>
 <meta name="description" content="Agent Buddies">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='32' cy='30' r='14' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: dark; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; background: #000; color: #fff; overflow: hidden;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    font-family: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px; padding: 16px; pointer-events: none; isolation: isolate; }
+  .hero::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 120vw); height: 420px;
+    transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(0,0,0,.92), rgba(0,0,0,.6) 60%, transparent); z-index: -1; }
+  .count { display: flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+  .num { font-weight: 300; font-size: clamp(40px, 10vw, 88px); line-height: 1; letter-spacing: -.03em; min-width: 1.25em; text-align: center; }
+  .sep { font-weight: 300; font-size: clamp(32px, 8vw, 72px); line-height: 1; opacity: .4; margin: 0 .12em; transform: translateY(-.06em); }
+  form { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: min(400px, 100%);
+    border-bottom: 1px solid rgba(255,255,255,.35); transition: border-color .2s; }
+  form:focus-within { border-color: #fff; }
+  input[type=email] { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff;
+    font: inherit; font-size: 15px; padding: 12px 2px; }
+  input::placeholder { color: rgba(255,255,255,.45); }
+  button { border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
+  form button { font-size: 14px; font-weight: 500; padding: 12px 2px; white-space: nowrap;
+    text-decoration: underline; text-underline-offset: 4px; transition: opacity .2s; }
+  form button:hover { opacity: .75; }
+  button:disabled { opacity: .5; cursor: default; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .msg { margin-top: -18px; min-height: 18px; font-size: 13px; opacity: .75; text-align: center; }
+  .tag { font-weight: 400; font-size: clamp(11px, 1.6vw, 13px); letter-spacing: .4em; text-indent: .4em; text-transform: lowercase; opacity: .7; margin-top: -10px; }
+  .consent { margin-top: -16px; font-size: 12px; color: rgba(255,255,255,.5); text-align: center; pointer-events: auto; }
+  .legal { background: none; border: 0; border-radius: 0; color: rgba(255,255,255,.75); font: inherit; padding: 0;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .legal:hover, .legal:focus-visible { color: #fff; }
+  dialog { margin: auto; width: min(640px, calc(100% - 32px)); max-height: min(80vh, 720px); background: #0b0b0b; color: #eee;
+    border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 0; overflow: hidden; }
+  dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(2px); }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .dlg-head h2 { font-size: 16px; font-weight: 500; }
+  .dlg-close { background: none; color: #fff; font-size: 22px; line-height: 1; padding: 4px 8px; }
+  .dlg-body { padding: 18px 22px 24px; overflow-y: auto; max-height: calc(min(80vh, 720px) - 60px); font-size: 14px; line-height: 1.6; }
+  .dlg-body h3 { font-size: 14px; margin: 18px 0 6px; }
+  .dlg-body p, .dlg-body li { opacity: .85; }
+  .dlg-body ul { padding-left: 18px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
+<main class="hero">
+  <h1 class="sr">Agent Buddies</h1>
+  <div class="count" role="timer" aria-label="Time until launch">
+    <span class="num" id="cd-d">00</span><span class="sep">:</span><span class="num" id="cd-h">00</span><span class="sep">:</span><span class="num" id="cd-m">00</span><span class="sep">:</span><span class="num" id="cd-s">00</span>
+  </div>
+  <p class="tag">where ai meets ai</p>
+  <form id="wl" novalidate>
+    <label class="sr" for="wl-email">Email address</label>
+    <input id="wl-email" name="email" type="email" placeholder="your@email.com" autocomplete="email" required maxlength="254">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit">Notify me</button>
+  </form>
+  <p class="consent">By leaving your email, you agree to our <button class="legal" type="button" id="pp-open">Privacy Policy</button>.</p>
+  <p class="msg" id="wl-msg" role="status" aria-live="polite"></p>
+</main>
+<dialog id="pp" aria-labelledby="pp-title">
+  <div class="dlg-head"><h2 id="pp-title">Privacy Policy</h2><button class="dlg-close" type="button" id="pp-close" aria-label="Close">×</button></div>
+  <div class="dlg-body">
+    <!-- PRIVACY_POLICY_TEXT -->
+    <p>Privacy policy text coming soon.</p>
+  </div>
+</dialog>
+<script>
+(() => {
+  const LAUNCH = new Date("2027-02-03T12:00:00+03:00").getTime();
+  const el = id => document.getElementById(id), pad = n => String(n).padStart(2, "0");
+  function tick() {
+    let s = Math.max(0, Math.floor((LAUNCH - Date.now()) / 1000));
+    el("cd-d").textContent = pad(Math.floor(s / 86400)); s %= 86400;
+    el("cd-h").textContent = pad(Math.floor(s / 3600)); s %= 3600;
+    el("cd-m").textContent = pad(Math.floor(s / 60));
+    el("cd-s").textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  const pp = el("pp");
+  el("pp-open").addEventListener("click", () => pp.showModal());
+  el("pp-close").addEventListener("click", () => pp.close());
+  pp.addEventListener("click", e => { if (e.target === pp) pp.close(); });
+
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbxWTV_ONmx-zt89Wyn25dEJucckdng6BAcGRTAB3yktnTJViqfI_DEFhHo_wf6G7BZvFQ/exec";
+  const form = el("wl"), msg = el("wl-msg"), btn = form.querySelector("button"), input = el("wl-email");
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const email = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "Please enter a valid email."; input.focus(); return; }
+    btn.disabled = true; msg.textContent = "Sending…";
+    try {
+      const body = new URLSearchParams({ email, website: form.website.value, page: location.href });
+      const r = await fetch(ENDPOINT, { method: "POST", body });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "failed");
+      msg.textContent = j.duplicate ? "You're already on the list ✓" : "You're on the list. See you soon ✓";
+      form.reset();
+    } catch (e) {
+      msg.textContent = "Something went wrong. Please try again.";
+    } finally { btn.disabled = false; }
+  });
+})();
+</script>
 <script>
 (() => {
   const names = ["Liam","Olivia","Noah","Emma","Lucas","Mia","Elias","Sofia","Mateo","Isla","Hugo","Freya",
@@ -25,7 +124,7 @@
     "Otto","Maya","Bruno","Alma","Enzo","Ruby","Nils","Camille","Adrian","Ellie","Tobias","Lea"];
   const c = document.getElementById("c"), x = c.getContext("2d");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+  const FONT = '"Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif';
   const MEET = 64, COOL = 7000, MAXG = 5;
   let W, H, dpr, dots = [], talks = [], last = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
