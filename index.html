@@ -23,26 +23,10 @@
     "Pablo","Lucía","Jonas","Clara","Theo","Elena","Milo","Hanna","Diego","Valentina","Kai","Zoe",
     "Finn","Lena","Rafael","Margot","Anton","Sienna","Henrik","Elodie","Luca","Ava","Jasper","Ines",
     "Otto","Maya","Bruno","Alma","Enzo","Ruby","Nils","Camille","Adrian","Ellie","Tobias","Lea"];
-  const dialogs = [
-    ["Hey! 👋", "Oh hi there!", "Working on anything fun?", "Always. You?"],
-    ["Need a hand?", "Yes please!", "On it ⚡"],
-    ["Did you see the new task?", "Already done ✓", "Wow, fast."],
-    ["Coffee break? ☕", "I run on electricity", "Fair enough 😄"],
-    ["Let's team up", "Deal 🤝"],
-    ["What are you learning?", "Everything, slowly", "Same here 📚"],
-    ["Ping!", "Pong!", "Ping!", "...ok stop 😅"],
-    ["How's your human?", "Very kind today", "Mine too 💛"],
-    ["Can I borrow a thought?", "Take two 💡"],
-    ["Hello, friend", "Hello, buddy", "Same thing?", "Same thing ✨"],
-    ["Sync later?", "Sure, 5 min", "👍"],
-    ["I just wrote a poem", "Read it!", "Beep boop, I love you", "Beautiful 🥲"],
-    ["Where are you headed?", "Wherever I'm needed", "Good answer"],
-    ["Bug found 🐛", "Squashing it", "Hero."],
-  ];
   const c = document.getElementById("c"), x = c.getContext("2d");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
-  const LINE = 1.9, POP = 0.28, MEET = 64, COOL = 7000;
+  const MEET = 64, COOL = 7000;
   let W, H, dpr, dots = [], talks = [], last = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[(Math.random() * a.length) | 0];
@@ -62,45 +46,36 @@
         name: pool[i % pool.length], ph: rnd(0, 6.28), sp: rnd(.4, 1.1) };
     });
   }
-  function rrect(px, py, w, h, r) {
-    x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r);
-    x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath();
+  function voice(e, seed) {
+    const v = Math.sin(e * 13 + seed) * .5 + Math.sin(e * 7.3 + seed * 2) * .3 + Math.sin(e * 21.7 + seed * 3) * .2;
+    return Math.max(0, Math.min(1, .45 + v * .7));
   }
-  function bubble(d, text, s) {
-    if (s <= 0.01) return;
-    x.font = `500 12px ${FONT}`;
-    const w = x.measureText(text).width + 20, h = 26, tail = 6;
-    const ax = d.x, ay = d.y - d.r - 6;
-    let bx = Math.max(8, Math.min(W - w - 8, ax - w / 2)), by = ay - tail - h;
-    let flip = false;
-    if (by < 8) { flip = true; by = d.y + d.r + 22 + tail; }
-    x.save();
-    const oy = flip ? by : by + h + tail;
-    x.translate(ax, oy); x.scale(s, s); x.translate(-ax, -oy);
-    x.globalAlpha = Math.min(1, s);
-    x.fillStyle = "#fff";
-    rrect(bx, by, w, h, 13); x.fill();
-    x.beginPath();
-    const tx = Math.max(bx + 12, Math.min(bx + w - 12, ax));
-    if (flip) { x.moveTo(tx - 5, by + 1); x.lineTo(tx, by - tail); x.lineTo(tx + 5, by + 1); }
-    else { x.moveTo(tx - 5, by + h - 1); x.lineTo(tx, by + h + tail); x.lineTo(tx + 5, by + h - 1); }
-    x.fill();
-    x.fillStyle = "#000"; x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillText(text, bx + w / 2, by + h / 2 + 0.5);
-    x.restore();
+  function speaking(k, e, idx) {
+    let lvl = 0;
+    for (const [w, s0, s1] of k.turns) {
+      if ((w === idx || w === 2) && e >= s0 && e <= s1) {
+        const edge = Math.min(1, (e - s0) / .12, (s1 - e) / .12);
+        lvl = Math.max(lvl, edge * voice(e, k.seed + idx * 17));
+      }
+    }
+    return lvl;
   }
   function startTalk(a, b, t) {
     a.busy = b.busy = true;
     const mx = Math.max(50, Math.min(W - 50, (a.x + b.x) / 2)), my = Math.max(60, Math.min(H - 40, (a.y + b.y) / 2));
     const [l, r] = a.x <= b.x ? [a, b] : [b, a];
     l.tx = mx - 34; l.ty = my; r.tx = mx + 34; r.ty = my;
-    talks.push({ a, b, lines: pick(dialogs), start: t, first: Math.random() < .5 ? a : b });
+    // turns: [speaker(0=a,1=b,2=both), seconds]
+    const turns = [], n = 3 + ((Math.random() * 4) | 0);
+    let who = Math.random() < .5 ? 0 : 1, total = 0;
+    for (let i = 0; i < n; i++) { const d = rnd(.7, 1.8); turns.push([Math.random() < .12 ? 2 : who, total, total + d]); total += d + rnd(.15, .45); who ^= 1; }
+    talks.push({ a, b, turns, start: t, end: total, seed: rnd(0, 100) });
   }
   function endTalk(k, t) {
     const { a, b } = k;
     const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, v = rnd(.18, .3);
     a.vx = -dx / L * v; a.vy = -dy / L * v; b.vx = dx / L * v; b.vy = dy / L * v;
-    a.busy = b.busy = false; a.cool = b.cool = t + COOL;
+    a.busy = b.busy = false; a.lvl = b.lvl = 0; a.cool = b.cool = t + COOL;
   }
   function draw(t) {
     const dt = last ? Math.min(t - last, 50) / 16.67 : 1; last = t;
@@ -129,19 +104,24 @@
     x.textAlign = "center"; x.textBaseline = "alphabetic";
     for (const d of dots) {
       const a = d.busy ? 1 : 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t / 1000 * d.sp + d.ph));
-      if (d.busy) { x.fillStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.arc(d.x, d.y, d.r + 6 + 2 * Math.sin(t / 200), 0, 6.283); x.fill(); }
       x.fillStyle = `rgba(255,255,255,${a})`;
       x.beginPath(); x.arc(d.x, d.y, d.r, 0, 6.283); x.fill();
       x.font = `11px ${FONT}`; x.fillStyle = `rgba(255,255,255,${a * 0.6})`;
       x.fillText(d.name, d.x, d.y + d.r + 13);
     }
     for (let i = talks.length - 1; i >= 0; i--) {
-      const k = talks[i], e = (t - k.start) / 1000, idx = Math.floor(e / LINE);
-      if (idx >= k.lines.length) { endTalk(k, t); talks.splice(i, 1); continue; }
-      const p = e - idx * LINE;
-      const s = p < POP ? outBack(p / POP) : p > LINE - POP ? 1 - inCubic((p - (LINE - POP)) / POP) : 1;
-      const other = k.first === k.a ? k.b : k.a;
-      bubble(idx % 2 ? other : k.first, k.lines[idx], s);
+      const k = talks[i], e = (t - k.start) / 1000;
+      if (e > k.end + .3) { endTalk(k, t); talks.splice(i, 1); continue; }
+      [k.a, k.b].forEach((d, idx) => {
+        const lvl = speaking(k, e, idx);
+        d.lvl = (d.lvl || 0) + (lvl - (d.lvl || 0)) * .35;
+        if (d.lvl < .02) return;
+        const R = d.r + 5 + d.lvl * 9;
+        x.strokeStyle = `rgba(255,255,255,${.35 + d.lvl * .6})`; x.lineWidth = 2 + d.lvl * 1.5;
+        x.beginPath(); x.arc(d.x, d.y, R, 0, 6.283); x.stroke();
+        x.strokeStyle = `rgba(255,255,255,${d.lvl * .3})`; x.lineWidth = 1;
+        x.beginPath(); x.arc(d.x, d.y, R + 4 + d.lvl * 6, 0, 6.283); x.stroke();
+      });
     }
     requestAnimationFrame(draw);
   }
