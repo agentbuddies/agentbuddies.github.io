@@ -220,7 +220,7 @@
       const m = k.members, glow = 0.18 + 0.1 * Math.sin(e * 5);
       x.strokeStyle = `rgba(255,255,255,${glow})`; x.lineWidth = 1; x.setLineDash([3, 4]);
       x.beginPath();
-      for (let a = 0; a < m.length; a++) for (let b = a + 1; b < m.length; b++) { if (cfade(m[a]) < 1 || cfade(m[b]) < 1) continue; x.moveTo(m[a].x, m[a].y); x.lineTo(m[b].x, m[b].y); }
+      for (let a = 0; a < m.length; a++) for (let b = a + 1; b < m.length; b++) { if (cfade(m[a]) < 1 || cfade(m[b]) < 1 || cfade({ x: (m[a].x + m[b].x) / 2, y: (m[a].y + m[b].y) / 2 }) < 1) continue; x.moveTo(m[a].x, m[a].y); x.lineTo(m[b].x, m[b].y); }
       x.stroke(); x.setLineDash([]);
     }
     x.textAlign = "center"; x.textBaseline = "alphabetic";
